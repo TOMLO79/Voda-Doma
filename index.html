@@ -75,13 +75,15 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:
 .steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 18px/34px Barlow,system-ui,sans-serif;text-align:center}
 .steps li.done{color:var(--mut);text-decoration:line-through}
 .steps li.done::before{content:"✓";background:var(--des)}
+.steps .chk li::before{content:"";width:26px;height:26px;margin:2px 4px 0;border-radius:7px;background:transparent;border:2.5px solid var(--ink)}
+.steps .chk li.done::before{content:"✓";background:var(--des);border-color:var(--des);color:#fff;line-height:21px;font-size:16px}
 .btn{min-height:48px;width:100%;margin-top:12px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:700 17px Barlow,system-ui,sans-serif;cursor:pointer}
 .btn[disabled]{opacity:.35}
 .warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#fdecec,#3a1c1f);color:light-dark(#8a1414,#ffb4b4);font-weight:600}
 .ok{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#e8f5ef,#15302a);color:light-dark(#0b5e4b,#8fe0c8);font-weight:600}
 </style>
 <div class="wrap" style="padding-top:0">
-<section class="card steps"><h2 id="stTitle"></h2><p class="small" id="stWhen" style="margin-top:-2px"></p><ol id="steps"></ol><div id="msg"></div><button class="btn" id="done">Hotovo, je přepnuto</button></section>
+<section class="card steps"><h2 id="stTitle"></h2><p class="small" id="stWhen" style="margin-top:-2px"></p><ol id="steps"></ol><h3 style="font-size:21px;margin:16px 0 2px">Kontrola na konci</h3><ol id="chk" class="chk"></ol><div id="msg"></div><button class="btn" id="done">Hotovo, je přepnuto</button></section>
 </div>
 
 <style>
@@ -125,12 +127,13 @@ body,svg text{font-family:Barlow,"Fira Sans",Arial,sans-serif!important}
 .hd{display:flex;gap:5mm;align-items:center;border-bottom:3px solid #111;padding-bottom:2mm}
 .num{flex:none;width:14mm;height:14mm;border-radius:50%;background:#111;color:#fff;font:700 28px/14mm Arial,sans-serif;text-align:center}
 .hd h1{font-size:30px;margin:0}.hd p{margin:1mm 0 0;font-size:13.5px;color:#333}
-.sheet svg{width:100%;height:auto;flex:none;border:1px solid #ccc;border-radius:3mm}
+.sheet svg{height:108mm;width:auto;max-width:100%;align-self:center;flex:none;border:1px solid #ccc;border-radius:3mm}
 .pipe-wet{stroke-dasharray:none!important;animation:none!important}
 .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
 .cols h2{font-size:18px;margin:0 0 1.5mm}
 .cols ol{margin:0;padding-left:5mm;font-size:12.5px;line-height:1.32}.cols li{margin:0 0 1.1mm}
 .cols .bk{background:#f1f3f5;border-radius:3mm;padding:3mm 4mm}
+.kk{margin:1.5mm 0 0;font-size:12px;line-height:1.35;border-top:1px dashed #999;padding-top:1.2mm}
 .sheet table{font-size:11px;line-height:1.3}.sheet th,.sheet td{border-bottom:1px solid #ccc;padding:.8mm 2mm}
 .sheet td.c{text-align:center;font-weight:700}.zz{color:#c1121f}.oo{color:#0b7a6f}
 .ft{margin-top:auto;font-size:11.5px;color:#333;border-top:1px solid #999;padding-top:2mm;display:flex;flex-wrap:wrap;gap:1mm 6mm}
@@ -242,10 +245,10 @@ function svgFor(){
  return p;}
 const base={rOn:1,H:1,Z1:1,Z2:0,V1:1,V2:1,V3:0,V4:1,V5:1,V6:1,V7:0,V8:1,Z3:1,C1:1,C2:1};
 const ST=[
- {id:'obvykly',name:'Obvyklý stav',short:'Obvyklý',src:'RSD',st:{},when:'Jedou všechny tři zdroje. Kuchyně má pitnou z řadu, koupelny a ohřev mají studnu, WC a pračka dešťovku.',check:'Pusť vodu v koupelně a spláchni WC.'},
- {id:'neni-destovka',name:'Není dešťovka',short:'Bez dešťovky',src:'RS',st:{C2:0,V6:0,V3:1},when:'Nádrž dešťovky je prázdná. Studna zásobuje i WC a pračku.',check:'Spláchni WC a zkontroluj, že se nádržka napouští.'},
- {id:'neni-studna',name:'Není studna',short:'Bez studny',src:'RD',st:{C1:0,V5:0,Z3:0,Z2:1},when:'Studna nedává vodu. Koupelny a ohřev jedou z řadu, WC a pračka dál z dešťovky.',check:'Pusť vodu v koupelně a zkontroluj, že teče.'},
- {id:'jen-rad',name:'Jen řad',short:'Jen řad',src:'R',st:{C1:0,C2:0,V5:0,V6:0,Z3:0,V3:1,Z2:1},when:'Nejede studna ani dešťovka. Všechno jde z vodovodu přes vodoměr.',check:'Pusť vodu v koupelně a spláchni WC.'}];
+ {id:'obvykly',name:'Obvyklý stav',short:'Obvyklý',src:'RSD',st:{},when:'Jedou všechny tři zdroje. Kuchyně má pitnou z řadu, koupelny a ohřev mají studnu, WC a pračka dešťovku.'},
+ {id:'neni-destovka',name:'Není dešťovka',short:'Bez dešťovky',src:'RS',st:{C2:0,V6:0,V3:1},when:'Nádrž dešťovky je prázdná. Studna zásobuje i WC a pračku.'},
+ {id:'neni-studna',name:'Není studna',short:'Bez studny',src:'RD',st:{C1:0,V5:0,Z3:0,Z2:1},when:'Studna nedává vodu. Koupelny a ohřev jedou z řadu, WC a pračka dál z dešťovky.'},
+ {id:'jen-rad',name:'Jen řad',short:'Jen řad',src:'R',st:{C1:0,C2:0,V5:0,V6:0,Z3:0,V3:1,Z2:1},when:'Nejede studna ani dešťovka. Všechno jde z vodovodu přes vodoměr.'}];
 const full=s=>({...base,...s.st});
 const OFF={C2:'Vypni <b>čerpadlo dešťovky</b>: v rozvaděči jistič <b>6</b> dolů (horní řada, šedý).',
  C1:'Vypni <b>čerpadlo studny</b>: na AEG chrániči (spodní polička vpravo) <b>červené</b> tlačítko, pak jističe <b>15</b> a <b>9</b> dolů.'};
@@ -259,9 +262,13 @@ function plan(a,b){
  ['Z2','V3','V6','Z3','V5'].forEach(k=>{if(A[k]&&!B[k])o.push(CLOSE[k])});
  ['V6','Z3','V5','V3','Z2'].forEach(k=>{if(!A[k]&&B[k])o.push(OPEN[k])});
  ['C2','C1'].forEach(k=>{if(!A[k]&&B[k])o.push(ON[k])});
- if(o.length)o.push(b.check);
  return o;
 }
+function checks(t,short){const S=full(t);
+ return short?[`jistič 6 ${S.C2?'nahoře':'dole'}`,`jističe 9 a 15 ${S.C1?'nahoře + AEG černé':'dole'}`,'kuchyň teče','koupelny a sprchy: teplá i studená','WC splachuje','pračka nabírá']:
+ [`Jistič <b>6</b> (čerpadlo dešťovky) je ${S.C2?'<b>nahoře</b>, zapnuto':'<b>dole</b>, vypnuto'}.`,
+  S.C1?'Jističe <b>9</b> a <b>15</b> jsou <b>nahoře</b> a AEG chránič je zapnutý <b>černým</b> tlačítkem.':'Jističe <b>9</b> a <b>15</b> jsou <b>dole</b>, čerpadlo studny je vypnuté.',
+  'Kuchyň: studená voda teče.','Koupelny a sprchy: teče <b>teplá i studená</b>.','WC: spláchni, nádržka se napouští.','Pračka: při praní nabírá vodu.']}
 const get=id=>ST.find(x=>x.id==id)||ST[0];
 let now='obvykly',target='obvykly',from='obvykly',st={...base};
 try{now=get(localStorage.getItem('voda-stav')||'obvykly').id}catch(e){}
@@ -281,6 +288,8 @@ function render(){
  const ol=document.getElementById('steps');
  ol.innerHTML=steps.length?steps.map(x=>`<li><span>${x}</span></li>`).join(''):'<li><span>Nic není potřeba přepínat. Páky už stojí správně.</span></li>';
  ol.querySelectorAll('li').forEach(li=>li.onclick=()=>li.classList.toggle('done'));
+ const ck=document.getElementById('chk');ck.innerHTML=checks(t).map(x=>`<li><span>${x}</span></li>`).join('');
+ ck.querySelectorAll('li').forEach(li=>li.onclick=()=>li.classList.toggle('done'));
  const d=document.getElementById('done');d.disabled=!steps.length;d.textContent=steps.length?'Hotovo, je přepnuto':'Je nastaveno';
  document.getElementById('msg').innerHTML=from==target?'':`<div class="ok">Postup z „${get(from).name}“ do „${t.name}“. Odškrtávej klepnutím na krok.</div>`;
  if(location.hash.slice(1)!==target)history.replaceState(null,'','#'+target);
@@ -294,9 +303,9 @@ document.getElementById('matrix').innerHTML=`<thead><tr><th>Prvek</th>${ST.map(s
 const ps=document.getElementById('sheets');
 if(ps){ps.innerHTML=ST.slice(1).map((s,i)=>{st=full(s);const ch=VINFO.filter(([k])=>st[k]!==base[k]);const f=(k,v)=>k[0]=='C'?(v?'ZAP':'VYP'):(v?'otevřeno':'ZAVŘENO');
  return `<section class="sheet"><div class="hd"><div class="num">${i+1}</div><div><h1>${s.name.toUpperCase()}</h1><p>${s.when}</p></div></div><svg viewBox="0 0 1060 660">${svgFor()}</svg>
- <div class="cols"><div><h2>Přepnutí: postupně, v tomto pořadí</h2><ol>${plan(ST[0],s).map(x=>`<li>${x}</li>`).join('')}</ol></div><div class="bk"><h2>Návrat do obvyklého stavu</h2><ol>${plan(s,ST[0]).map(x=>`<li>${x}</li>`).join('')}</ol></div></div>
+ <div class="cols"><div><h2>Přepnutí: postupně, v tomto pořadí</h2><ol>${plan(ST[0],s).map(x=>`<li>${x}</li>`).join('')}</ol><p class="kk"><b>Kontrola:</b> ${checks(s,1).join(' · ')}</p></div><div class="bk"><h2>Návrat do obvyklého stavu</h2><ol>${plan(s,ST[0]).map(x=>`<li>${x}</li>`).join('')}</ol><p class="kk"><b>Kontrola:</b> ${checks(ST[0],1).join(' · ')}</p></div></div>
  <table><thead><tr><th>Co se mění</th><th class="c">Obvykle</th><th class="c">Teď</th></tr></thead><tbody>${ch.map(([k,n,wh])=>`<tr><td><b>${k}</b> ${n}</td><td class="c">${f(k,base[k])}</td><td class="c ${st[k]?'oo':'zz'}">${f(k,st[k])}</td></tr>`).join('')}</tbody></table>
- <div class="ft"><span><b>Páka podél trubky = otevřeno, napříč = zavřeno.</b></span><span>Ostatní páky zůstávají, jak jsou.</span><span>Jistič 1 = hlavní vypínač domu, nesahat.</span><span>Studna jede, jen když je AEG chránič zapnutý černým tlačítkem.</span><span><i style="background:#2563eb"></i>řad</span><span><i style="background:#d97706"></i>studna</span><span><i style="background:#0d9488"></i>dešťovka</span><span><i style="background:#c9ced6"></i>bez vody</span></div></section>`}).join('')}
+ <div class="ft"><span><b>Páka podél trubky = otevřeno, napříč = zavřeno.</b></span><span>Ostatní páky beze změny.</span><span>Jistič 1 = hlavní vypínač domu, nesahat.</span><span><i style="background:#2563eb"></i>řad</span><span><i style="background:#d97706"></i>studna</span><span><i style="background:#0d9488"></i>dešťovka</span><span><i style="background:#c9ced6"></i>bez vody</span></div></section>`}).join('')}
 const pb=document.getElementById('printBtn');
 let framed=true;try{framed=window.self!==window.top}catch(e){}
 if(framed||!ps)document.getElementById('printRow').hidden=true;else pb.onclick=()=>{try{window.print()}catch(e){}};
