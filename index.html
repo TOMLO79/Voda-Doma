@@ -64,7 +64,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:
 </style>
 <div class="wrap" style="padding-top:0">
 <div class="card board"><div class="scroll"><svg id="sch" viewBox="0 0 1060 660" role="img" aria-label="Schéma rozvodů vody"></svg></div>
-<div class="legend"><span><i style="background:var(--rad)"></i>řad (pitná)</span><span><i style="background:var(--stu)"></i>studna</span><span><i style="background:var(--des)"></i>dešťovka</span><span><i style="background:var(--dry)"></i>bez vody</span></div></div>
+<div class="legend"><span><i style="background:var(--rad)"></i>řad (pitná)</span><span><i style="background:var(--stu)"></i>studna</span><span><i style="background:var(--des)"></i>dešťovka</span><span><i style="background:var(--des);opacity:.45"></i>stojí (slepá větev)</span><span><i style="background:var(--dry)"></i>bez vody</span><span>➜ směr toku</span></div></div>
 </div>
 
 <style>
@@ -169,6 +169,15 @@ function flood(){
  src.forEach(([s,n])=>{const q=[n],seen=new Set([n]);while(q.length){const x=q.shift();got[x].add(s);adj[x].forEach(y=>{if(!seen.has(y)){seen.add(y);q.push(y)}})}});
  return got;
 }
+function flows(){
+ const adj={};for(const k in N)adj[k]=[];
+ E.forEach(([a,b,v],i)=>{if(!v||st[v]){if(v=='V3'){adj[b].push([a,i])}else{adj[a].push([b,i]);adj[b].push([a,i])}}});
+ const src=[];if(st.rOn)src.push('R0');if(st.C1)src.push('WS');if(st.C2)src.push('RS');
+ const F={};
+ src.forEach(n=>{const par={[n]:null},q=[n];while(q.length){const x=q.shift();adj[x].forEach(([y,i])=>{if(!(y in par)){par[y]=[x,i];q.push(y)}})}
+  ['KU','KO','WC','PR'].forEach(c=>{let y=c;while(par[y]){const [x,i]=par[y];F[i]=[x,y];y=x}})});
+ return F;
+}
 function col(set){if(set.size>1)return 'var(--red)';if(set.size==1)return C[[...set][0]];return null}
 function valve(id){
  const [x,y,o]=VPOS[id],op=!!st[id],green=id[0]=='Z',lc=green?'#16a34a':'#e11d2e';
@@ -193,10 +202,26 @@ function svgFor(){
  p+=`<line x1="10" y1="122" x2="1050" y2="122" stroke="var(--line)" stroke-dasharray="4 6"/><text x="1045" y="116" text-anchor="end" class="sm">dům nad technickou místností ↑</text>`;
  p+=`<rect x="270" y="262" width="400" height="240" rx="12" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/><text x="282" y="494" class="sm">panel na zdi (fotka s cedulkami)</text>`;
  p+=`<text x="112" y="204" class="sm">propojka studna ↔ řad</text><text x="112" y="168" class="sm">KUCHYNĚ</text>`;
- const seg=(x1,y1,x2,y2,c)=>{p+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c?'var(--line)':'var(--dry)'}" stroke-width="9" stroke-linecap="round"/>`;if(c)p+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="9" stroke-linecap="round" class="pipe-wet"/>`};
- E.forEach(([a,b,v])=>{const [x1,y1]=N[a],[x2,y2]=N[b];
-  if(v&&!st[v]){const [mx,my]=VPOS[v];seg(x1,y1,mx,my,col(got[a]));seg(mx,my,x2,y2,col(got[b]));return}
-  seg(x1,y1,x2,y2,(got[a].size&&got[b].size)?col(new Set([...got[a],...got[b]])):null)});
+ const FL=flows();
+ const AV=[...Object.values(VPOS),[100,453],[100,505],[836,330],[751,440],[700,440],[900,440]];
+ const seg=(x1,y1,x2,y2,c,mv)=>{
+  p+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c?'var(--line)':'var(--dry)'}" stroke-width="9" stroke-linecap="round"/>`;
+  if(!c)return;
+  if(!mv){p+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity=".45"/>`;return}
+  p+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="9" stroke-linecap="round" class="pipe-wet"/>`;
+  const L=Math.hypot(x2-x1,y2-y1);if(L<44)return;
+  for(const t of [.5,.32,.68,.2,.8]){const px=x1+(x2-x1)*t,py=y1+(y2-y1)*t;
+   if(t*L<20||(1-t)*L<20)continue;if(AV.some(([vx,vy])=>Math.hypot(vx-px,vy-py)<28))continue;
+   const deg=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+   arr.push(`<path d="M-8 -7L8 0L-8 7Z" transform="translate(${px} ${py}) rotate(${deg})" fill="#fff" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`);break}
+ };
+ const arr=[];
+ E.forEach(([a,b,v],i)=>{const [x1,y1]=N[a],[x2,y2]=N[b];
+  if(v&&!st[v]){const [mx,my]=VPOS[v];seg(x1,y1,mx,my,col(got[a]),0);seg(mx,my,x2,y2,col(got[b]),0);return}
+  const c=(got[a].size&&got[b].size)?col(new Set([...got[a],...got[b]])):null;
+  const f=FL[i];
+  if(f&&f[0]==b)seg(x2,y2,x1,y1,c,1);else seg(x1,y1,x2,y2,c,!!f)});
+ p+=arr.join('');
  // decorations
  p+=`<circle cx="100" cy="505" r="13" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="100" y="510" text-anchor="middle" class="bp" fill="var(--ink)">m³</text><text x="122" y="509" class="sm">vodoměr řadu</text>`;
  p+=`<rect x="88" y="436" width="24" height="34" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M92 446h16M92 453h16M92 460h16" stroke="var(--mut)"/><text x="122" y="457" class="sm">filtr + manometr</text>`;
