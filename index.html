@@ -265,8 +265,11 @@ function plan(a,b){
  return o;
 }
 function checks(t,short){const S=full(t);
- return short?[`jistič 6 ${S.C2?'nahoře':'dole'}`,`jističe 9 a 15 ${S.C1?'nahoře + AEG černé':'dole'}`,'kuchyň teče','koupelny a sprchy: teplá i studená','WC splachuje','pračka nabírá']:
- [`Jistič <b>6</b> (čerpadlo dešťovky) je ${S.C2?'<b>nahoře</b>, zapnuto':'<b>dole</b>, vypnuto'}.`,
+ const kk=['Z2','V3','V5','Z3','V6','V7'],oz=k=>S[k]?'otevř.':'zavř.';
+ const grp=v=>kk.filter(k=>!!S[k]==v);
+ const pk=`Páky: ${[[0,'zavřené'],[1,'otevřené']].map(([v,w])=>grp(v).length?`<b>${grp(v).join(', ')}</b> ${w}`:'').filter(Boolean).join('; ')}.`;
+ return short?[`páky: ${grp(0).join(', ')} zavř.; ${grp(1).join(', ')} otevř.`,`jistič 6 ${S.C2?'nahoře':'dole'}`,`jističe 9 a 15 ${S.C1?'nahoře + AEG černé':'dole'}`,'kuchyň teče','koupelny a sprchy: teplá i studená','WC splachuje','pračka nabírá']:
+ [pk,`Jistič <b>6</b> (čerpadlo dešťovky) je ${S.C2?'<b>nahoře</b>, zapnuto':'<b>dole</b>, vypnuto'}.`,
   S.C1?'Jističe <b>9</b> a <b>15</b> jsou <b>nahoře</b> a AEG chránič je zapnutý <b>černým</b> tlačítkem.':'Jističe <b>9</b> a <b>15</b> jsou <b>dole</b>, čerpadlo studny je vypnuté.',
   'Kuchyň: studená voda teče.','Koupelny a sprchy: teče <b>teplá i studená</b>.','WC: spláchni, nádržka se napouští.','Pračka: při praní nabírá vodu.']}
 const get=id=>ST.find(x=>x.id==id)||ST[0];
